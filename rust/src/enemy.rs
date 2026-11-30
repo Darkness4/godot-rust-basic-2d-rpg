@@ -77,7 +77,6 @@ impl ICharacterBody2D for Enemy {
         self.player.init(
             self.base()
                 .get_tree()
-                .unwrap()
                 .get_first_node_in_group("player")
                 .unwrap()
                 .try_cast::<Player>()
@@ -117,10 +116,10 @@ impl ICharacterBody2D for Enemy {
             let distance_to_spawn = self
                 .base()
                 .get_global_position()
-                .distance_to(self.spawn_point.get_property());
+                .distance_to(*self.spawn_point);
             if distance_to_spawn > RETURN_RANGE {
                 self.state = State::Return;
-                self.move_to(self.spawn_point.get_property());
+                self.move_to(*self.spawn_point);
             } else if self.state != State::Idle {
                 self.state = State::Idle;
                 self.update_animation();
@@ -164,12 +163,7 @@ impl Enemy {
         );
         self.update_animation();
 
-        let mut timer = self
-            .base()
-            .get_tree()
-            .unwrap()
-            .create_timer(self.attack_speed)
-            .unwrap();
+        let mut timer = self.base().get_tree().create_timer(self.attack_speed);
         timer.connect("timeout", &self.base().callable("set_to_idle"));
     }
 
@@ -182,7 +176,7 @@ impl Enemy {
         if self.repath_timer > 0.0 {
             return;
         }
-        self.repath_timer = self.repath_interval.get_property();
+        self.repath_timer = *self.repath_interval;
         self.navigation_agent.set_target_position(target);
         let next_path_position = self.navigation_agent.get_next_path_position();
 

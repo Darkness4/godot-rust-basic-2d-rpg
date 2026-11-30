@@ -122,12 +122,7 @@ impl Player {
         );
         self.update_animation();
 
-        let mut timer = self
-            .base()
-            .get_tree()
-            .unwrap()
-            .create_timer(self.attack_speed)
-            .unwrap();
+        let mut timer = self.base().get_tree().create_timer(self.attack_speed);
         timer.connect("timeout", &self.base().callable("set_to_idle"));
     }
 
